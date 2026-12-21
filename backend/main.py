@@ -27,6 +27,7 @@ def home():
         "message": "Sign Language Interpreter Backend is running!"
     }
 
+@app.get("/api/health")
 @app.get("/health")
 def health_check():
     return {

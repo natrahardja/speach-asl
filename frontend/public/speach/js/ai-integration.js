@@ -47,7 +47,7 @@
 
     /* ---------- HTTP (one request per frame) ---------- */
     http: {
-      endpoint: "http://127.0.0.1:8000/api/frame",
+      endpoint: window.location.port === "5173" ? "http://127.0.0.1:8000/api/frame" : "/api/frame",
       method: "POST",
       headers: {},                                   // e.g. { "Authorization": "Bearer …" }
       timeoutMs: 4000,
