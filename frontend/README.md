@@ -1,16 +1,17 @@
-# React + Vite
+﻿# SPEACH! Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The frontend uses the SPEACH! HTML, CSS, and JavaScript pages. Vite serves the static files during development.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From this folder, run:
 
-## React Compiler
+```powershell
+npm.cmd run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Open the `Local` URL printed by Vite. The root page redirects to `/speach/index.html`.
 
-## Expanding the ESLint configuration
+The translator sends camera frames to the FastAPI backend at `http://127.0.0.1:8000/api/frame`. Start that backend from `../backend` with the `backend/.venv-keras` Python environment.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Background integration and design notes are preserved under `docs/speach/`.
