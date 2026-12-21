@@ -23,7 +23,7 @@ Then open **http://localhost:8000** in Chrome, Edge, Firefox or Safari.
 
 Other options:
 
-- VS Code or Cursor: install **Live Server**, right-click `index.html`, and choose **Open with Live Server**.
+- VS Code: install **Live Server**, right-click `index.html`, and choose **Open with Live Server**.
 - Node: `npx serve .`
 
 You can open `index.html` by double-clicking, but the browser may block the camera on the translator page.
@@ -67,7 +67,6 @@ speach/
 │       └── reference/    layout references and original source sheets (not loaded by the pages)
 ├── README.md             this file
 ├── INTEGRATION.md        how to connect the ML model (for the ML teammate)
-└── PROJECT_CONTEXT.md    brand rules, design direction, decisions (for designers / AI assistants)
 ```
 
 All paths are relative, so the folder can be moved or zipped as-is. The pages load nothing from the internet, because the fonts are bundled.
@@ -85,7 +84,6 @@ All paths are relative, so the folder can be moved or zipped as-is. The pages lo
 | ML endpoint, thresholds, mock vs real | `CONFIG` in `js/ai-integration.js` (see INTEGRATION.md) |
 | Use the pixel-art START button | add the class `start-btn--pixel` to the START link in `index.html` |
 
-**Brand rules:** use the mascot and wordmark images as they are. Don't redraw, recolor, stretch or flip them, and don't retype the logo in a font. Don't mirror the ASL hand drawings. Details are in PROJECT_CONTEXT.md.
 
 ---
 

@@ -229,7 +229,7 @@ const frame = await SpeachAI.captureFrame(video);            // { blob, dataURL,
 | Request rate | `CONFIG.loop.intervalMs` |
 | Confirmation thresholds | `CONFIG.confirmation` |
 | Privacy sentence (what the server does with frames) | `privacyNote()` in `js/ai-integration.js` |
-| Unsupported characters (e.g. motion letters J and Z) | `CONFIG.labels.allowed`, and the scope note in PROJECT_CONTEXT.md |
+| Unsupported characters (e.g. motion letters J and Z) | `CONFIG.labels.allowed` |
 
 You should **not** need to change the camera code, the speech bubble, or any HTML or CSS.
 
