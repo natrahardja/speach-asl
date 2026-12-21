@@ -1,0 +1,20 @@
+# Python virtual environments
+backend/.venv/
+backend/.venv-keras/
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+
+# Node and Vite generated files
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Unpacked copy of the model archive
+backend/models/best_asl_model_v5_webcam/

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPEACH! · Sign to text</title>
+  <meta name="description" content="Sign ASL letters and numbers to the camera and the SPEACH! peach writes them down.">
+  <meta name="theme-color" content="#FFFBF0">
+  <link rel="icon" type="image/png" href="assets/images/brand/peach-mascot.png">
+
+  <!-- Shared brand styles first, then this page's styles -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/translator.css">
+
+  <!-- Shared page transition (loaded in <head> on purpose, see js/main.js) -->
+  <script src="js/main.js"></script>
+  <!-- Page scripts: the AI bridge first, then the page UI -->
+  <script src="js/ai-integration.js" defer></script>
+  <script src="js/translator.js" defer></script>
+</head>
+
+<body class="page page--translator">
+
+  <div class="page-transition" aria-hidden="true"></div>
+
+  <!-- Screen-reader announcements (new letters, copy, errors) -->
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="translator">
+
+    <!-- =========================================================
+         BACKGROUND: same garden world as the welcome page
+         ========================================================= -->
+    <div class="sky" aria-hidden="true">
+      <div class="sky__glow sky__glow--translator"></div>
+      <img class="cloud" src="assets/images/garden/cloud.png" alt=""
+           style="--x: 8%;  --y: 12%; --w: clamp(80px, 8vw, 170px); --drift: 50s;">
+      <img class="cloud cloud--flip" src="assets/images/garden/cloud.png" alt=""
+           style="--x: 91%; --y: 15%; --w: clamp(80px, 8vw, 160px); --drift: 60s;">
+      <img class="cloud cloud--far" src="assets/images/garden/cloud.png" alt=""
+           style="--x: 85%; --y: 46%; --w: clamp(60px, 5vw, 110px); --drift: 54s;">
+      <img class="sparkle" src="assets/images/garden/twinkle.png" alt=""
+           style="--x: 20%; --y: 26%; --w: clamp(14px, 1.4vw, 28px); --delay: .3s;">
+      <img class="sparkle" src="assets/images/garden/star.png" alt=""
+           style="--x: 93%; --y: 34%; --w: clamp(18px, 1.6vw, 32px); --delay: 1.1s;">
+      <img class="sparkle sparkle--md-hide" src="assets/images/garden/hearts.png" alt=""
+           style="--x: 6%;  --y: 40%; --w: clamp(18px, 1.7vw, 34px); --delay: 1.8s;">
+    </div>
+
+    <div class="meadow meadow--low" aria-hidden="true">
+      <svg class="meadow__hills" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false">
+        <path class="hill hill--far"
+              d="M0 118 C 170 52 360 50 560 112 C 720 160 860 150 1010 96 C 1160 44 1320 58 1440 104 V320 H0 Z"/>
+        <path class="hill hill--mid"
+              d="M0 188 C 210 122 420 138 600 182 C 700 206 760 206 840 186 C 1040 134 1250 128 1440 176 V320 H0 Z"/>
+        <path class="hill hill--near"
+              d="M0 252 C 240 214 470 222 640 244 C 690 250 750 250 800 244 C 980 222 1210 212 1440 248 V320 H0 Z"/>
+      </svg>
+      <img class="garden garden--back" src="assets/images/garden/bush-round.png" alt=""
+           style="--x: 5%;  --b: 52%; --w: clamp(110px, 11vw, 230px);">
+      <img class="garden garden--back" src="assets/images/garden/bush-wide.png" alt=""
+           style="--x: 96%; --b: 50%; --w: clamp(110px, 11vw, 230px);">
+      <img class="garden garden--sway" src="assets/images/garden/flower-pink.png" alt=""
+           style="--x: 90%; --b: 8%; --w: clamp(48px, 4.6vw, 96px); --sway-delay: .6s;">
+      <img class="garden garden--sway" src="assets/images/garden/grass-tuft-3.png" alt=""
+           style="--x: 3%;  --b: 6%; --w: clamp(56px, 5.4vw, 110px);">
+      <img class="garden garden--sway garden--md-hide" src="assets/images/garden/grass-tuft-2.png" alt=""
+           style="--x: 78%; --b: 4%; --w: clamp(48px, 4.6vw, 96px); --sway-delay: 1.4s;">
+    </div>
+
+    <!-- =========================================================
+         TOP BAR: Home button + small wordmark
+         ========================================================= -->
+    <header class="topbar">
+      <a class="home-btn" href="index.html" data-transition>
+        <svg class="home-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Home</span>
+      </a>
+
+      <a class="topbar__wordmark" href="index.html" data-transition aria-label="SPEACH! home">
+        <img src="assets/images/brand/speach-wordmark.png" alt="SPEACH!" width="1120" height="277">
+      </a>
+
+      <!-- keeps the wordmark centered -->
+      <span class="topbar__spacer" aria-hidden="true"></span>
+    </header>
+
+    <!-- =========================================================
+         STAGE: laptop (live camera) + peach + speech bubble
+         ========================================================= -->
+    <main class="stage" id="main">
+      <h1 class="visually-hidden">Sign to text</h1>
+
+      <!-- ---------------- LAPTOP ---------------- -->
+      <section class="laptop" aria-label="Camera">
+        <div class="laptop__lid">
+          <span class="laptop__webcam" aria-hidden="true"></span>
+
+          <div class="laptop__screen" id="screen" data-camera="off">
+
+            <!-- The real webcam feed. Mirrored on screen like a selfie camera. -->
+            <video class="camera__video" id="camera-video" autoplay playsinline muted
+                   aria-label="Live camera preview"></video>
+
+            <!-- Hand-positioning guide (corner brackets, pointer-events off) -->
+            <div class="camera__guide" aria-hidden="true">
+              <span class="camera__corner camera__corner--tl"></span>
+              <span class="camera__corner camera__corner--tr"></span>
+              <span class="camera__corner camera__corner--bl"></span>
+              <span class="camera__corner camera__corner--br"></span>
+            </div>
+
+            <!-- Mode badge: always visible when predictions are simulated -->
+            <p class="camera__mode" id="mode-badge" hidden>
+              <span class="camera__mode-dot" aria-hidden="true"></span>
+              <span id="mode-badge-text">Practice mode: letters are simulated, not read from your camera</span>
+            </p>
+
+            <!-- What the recognizer currently sees -->
+            <div class="camera__prediction" id="prediction" hidden>
+              <span class="camera__prediction-label">Seeing</span>
+              <span class="camera__prediction-char" id="prediction-char">–</span>
+              <span class="camera__prediction-meta">
+                <span class="camera__confidence" id="prediction-confidence">–</span>
+                <span class="camera__hold" aria-hidden="true">
+                  <span class="camera__hold-fill" id="prediction-hold"></span>
+                </span>
+              </span>
+            </div>
+
+            <!-- Camera OFF / ERROR panel -->
+            <div class="camera__panel" id="camera-panel">
+              <svg class="camera__panel-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <rect x="6" y="14" width="36" height="25" rx="7" />
+                <path d="M16 14l3-5h10l3 5" />
+                <circle cx="24" cy="26.5" r="7" />
+              </svg>
+              <p class="camera__panel-title" id="camera-panel-title">Camera is off</p>
+              <p class="camera__panel-text" id="camera-panel-text">
+                Press the button and allow camera access. Webcams work on <strong>localhost</strong> or <strong>HTTPS</strong> pages, and your picture is never saved.
+              </p>
+              <button class="pill-btn pill-btn--primary" type="button" id="camera-start">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h7A2.5 2.5 0 0 1 16 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 15.5zM16 10.5l4-2.5v8l-4-2.5"/></svg>
+                <span>Start camera</span>
+              </button>
+              <button class="link-btn" type="button" id="demo-start" hidden>
+                No camera? Try the practice demo
+              </button>
+            </div>
+
+            <!-- Camera ON: small stop button in the corner, away from the hand area -->
+            <button class="pill-btn pill-btn--small camera__stop" type="button" id="camera-stop" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>
+              <span>Stop camera</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="laptop__base" aria-hidden="true">
+          <span class="laptop__notch"></span>
+        </div>
+      </section>
+
+      <!-- ---------------- PEACH + STATUS ---------------- -->
+      <div class="buddy" id="buddy">
+        <p class="buddy__status" id="buddy-status" role="status" aria-live="polite">Ready when you are!</p>
+        <div class="buddy__body">
+          <span class="buddy__shadow" aria-hidden="true"></span>
+          <img class="buddy__mascot" id="buddy-mascot" src="assets/images/brand/peach-mascot.png"
+               alt="The SPEACH! peach mascot" width="880" height="774">
+          <div class="buddy__sparkles" id="buddy-sparkles" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- ---------------- SPEECH BUBBLE (output) ---------------- -->
+      <section class="bubble" aria-labelledby="bubble-title">
+        <div class="bubble__head">
+          <h2 class="bubble__title" id="bubble-title">Your message</h2>
+          <span class="bubble__count" id="bubble-count" aria-hidden="true">0 characters</span>
+        </div>
+
+        <div class="bubble__text" id="message" role="textbox" aria-readonly="true" aria-multiline="true"
+             aria-labelledby="bubble-title" tabindex="0">
+          <span class="bubble__placeholder" id="message-placeholder">Your signs will appear here!</span>
+        </div>
+
+        <div class="bubble__controls" role="toolbar" aria-label="Message controls">
+          <button class="pill-btn pill-btn--accent" type="button" id="btn-confirm" disabled
+                  aria-describedby="confirm-hint">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Add <span id="btn-confirm-char">letter</span></span>
+          </button>
+          <button class="pill-btn" type="button" id="btn-space">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h16v-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Space</span>
+          </button>
+          <button class="pill-btn" type="button" id="btn-delete">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h10a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 18H9l-5.5-6z M12 9.5l5 5M17 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Delete</span>
+          </button>
+          <button class="pill-btn" type="button" id="btn-clear">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Clear</span>
+          </button>
+          <button class="pill-btn" type="button" id="btn-copy">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="11" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 15.5V6.5A2.5 2.5 0 0 1 7.5 4H15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <span id="btn-copy-label">Copy</span>
+          </button>
+        </div>
+        <p class="bubble__hint" id="confirm-hint">
+          Hold a sign steady to add it. Press <strong>Add</strong> to repeat a letter, like the second L in HELLO.
+        </p>
+      </section>
+
+      <!-- ---------------- PRIVACY NOTE ---------------- -->
+      <p class="privacy-note" id="privacy-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+        <span id="privacy-note-text">Your camera picture is never recorded or saved.</span>
+      </p>
+    </main>
+  </div>
+
+</body>
+</html>

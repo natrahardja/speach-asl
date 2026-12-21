@@ -1,0 +1,670 @@
+/* =====================================================================
+   SPEACH! · Beyond Words. Within Reach.
+   Main stylesheet
+
+   1.  Fonts
+   2.  Design tokens (colors, type, sizes, motion)  ← edit brand here
+   3.  Base / reset
+   4.  Page transition wipe
+   5.  Welcome layout
+   6.  Sky: glow, clouds, sparkles
+   7.  ASL hand stickers
+   8.  Meadow: hills, garden pieces, daisies
+   9.  Hero: wordmark, tagline, mascot
+   10. START button
+   11. (Translator page styles live in css/translator.css)
+   12. Keyframes
+   13. Responsive
+   14. Reduced motion
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. FONTS (self-hosted, SIL Open Font License, see assets/fonts)
+   --------------------------------------------------------------------- */
+@font-face {
+  font-family: "Lilita One";
+  src: url("../assets/fonts/lilitaone-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Baloo 2";
+  src: url("../assets/fonts/baloo2-latin-var.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("../assets/fonts/nunito-latin-var.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+
+/* ---------------------------------------------------------------------
+   2. DESIGN TOKENS
+   --------------------------------------------------------------------- */
+:root {
+  /* Brand palette */
+  --color-peach:        #F8B4B8;  /* Peach Pink */
+  --color-strawberry:   #FF9299;  /* Strawberry Pink */
+  --color-cream:        #FFFBF0;  /* Vanilla Cream: main background */
+  --color-leaf:         #568537;  /* Leaf Green */
+  --color-meadow:       #B9DF8A;  /* Meadow Green */
+  --color-sky:          #D8F3FA;  /* Baby Blue (accent only) */
+  --color-butter:       #FFDA79;  /* Butter Yellow (accent only) */
+  --color-cocoa:        #863C35;  /* Cocoa Brown: text + outlines */
+  --color-white:        #FFFFFF;
+
+  /* Derived tints */
+  --color-hill-far:     #E2EFC4;
+  --color-hill-mid:     #CDE8A6;
+  --color-hill-near:    var(--color-meadow);
+  --color-hill-rim:     #D9F0B8;
+  --color-peach-shadow: #F29CA5;  /* offset shadow under pink/cream buttons */
+
+  /* Text */
+  --text-strong:        var(--color-cocoa);  /* 7.6:1 on cream */
+
+  /* Typography */
+  --font-display: "Lilita One", "Baloo 2", system-ui, sans-serif;
+  --font-heading: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --font-body:    "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Layout sizes (welcome page) */
+  --logo-w:     min(88vw, 64vh, 700px);   /* wordmark width; tagline follows */
+  --mascot-h:   min(46vh, 72vw, 560px);   /* mascot height */
+  --meadow-h:   clamp(150px, 30vh, 340px);/* height of the hills strip */
+  --stage-pad:  clamp(14px, 3vh, 40px);
+
+  /* Shape */
+  --radius-sm:   12px;
+  --radius-md:   24px;
+  --radius-lg:   40px;
+  --radius-pill: 999px;
+  --outline-w:   4px;
+
+  /* Motion */
+  --ease-pop:    cubic-bezier(.34, 1.56, .64, 1);
+  --ease-soft:   cubic-bezier(.45, 0, .55, 1);
+  --ease-out:    cubic-bezier(.22, 1, .36, 1);
+  --transition-ms: 750; /* read by js/main.js for the page wipe */
+
+  /* Parallax (set by js/main.js on pointer move, -1 … 1) */
+  --px: 0;
+  --py: 0;
+}
+
+
+/* ---------------------------------------------------------------------
+   3. BASE / RESET
+   --------------------------------------------------------------------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--text-strong);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Very soft paper grain over everything, for a printed-storybook feel */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: .07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .52 0 0 0 0 .24 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+
+[hidden] { display: none !important; }  /* the hidden attribute always wins */  /* never stretch artwork: width/height attributes only reserve space */
+
+h1, p { margin: 0; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+
+/* ---------------------------------------------------------------------
+   4. PAGE TRANSITION WIPE
+   A peach circle grows from the START button (leaving) and shrinks
+   away on the next page (entering). Center is set by js/main.js.
+   --------------------------------------------------------------------- */
+.page-transition {
+  --tx: 50%;
+  --ty: 80%;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: var(--color-peach);
+  clip-path: circle(0% at var(--tx) var(--ty));
+  transition: clip-path calc(var(--transition-ms) * 1ms) var(--ease-out);
+}
+.is-leaving .page-transition,
+.is-entering .page-transition {
+  clip-path: circle(150% at var(--tx) var(--ty));
+}
+.is-entering.is-entered .page-transition {
+  clip-path: circle(0% at var(--tx) var(--ty));
+}
+
+
+/* ---------------------------------------------------------------------
+   5. WELCOME LAYOUT
+   --------------------------------------------------------------------- */
+.welcome {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+
+/* ---------------------------------------------------------------------
+   6. SKY: warm glow, clouds, sparkles
+   --------------------------------------------------------------------- */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Soft peachy sunlight behind the mascot */
+.sky__glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(120vh, 110vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(248, 180, 184, .32) 0%,
+    rgba(255, 218, 121, .14) 38%,
+    rgba(255, 251, 240, 0) 68%);
+}
+
+.cloud,
+.sparkle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: auto;
+  translate: -50% -50%;
+}
+
+.cloud {
+  animation: cloud-drift var(--drift, 50s) var(--ease-soft) infinite alternate;
+  transform: translateX(calc(var(--px) * -10px));
+}
+.cloud--flip  { scale: -1 1; }        /* clouds only, never hands */
+.cloud--far   { opacity: .7; }
+
+.sparkle {
+  animation: twinkle 3.4s var(--ease-soft) var(--delay, 0s) infinite;
+}
+
+
+/* ---------------------------------------------------------------------
+   7. ASL HAND STICKERS
+   Wrapper (.asl-hand) = position + parallax
+   Image (img)         = tilt, entrance and floating
+   --------------------------------------------------------------------- */
+.asl-hands {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.asl-hand {
+  --depth: 1;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  translate: -50% -50%;
+  /* nearer stickers move more with the pointer */
+  transform: translate(
+    calc(var(--px) * var(--depth) * 14px),
+    calc(var(--py) * var(--depth) * 10px)
+  );
+  transition: transform .6s var(--ease-out);
+  /* farther stickers are paler */
+  opacity: calc(.5 + var(--depth) * .5);
+}
+
+.asl-hand img {
+  width: 100%;
+  height: auto;
+  rotate: var(--rot, 0deg);
+  filter: drop-shadow(0 6px 0 rgba(134, 60, 53, .08));
+  animation:
+    sticker-in .8s var(--ease-pop) var(--delay, 1s) both,
+    float 5.5s var(--ease-soft) calc(var(--delay, 1s) + .8s) infinite;
+}
+
+.asl-hand:nth-child(even) img { animation-duration: .8s, 6.5s; }
+
+
+/* ---------------------------------------------------------------------
+   8. MEADOW: hills, garden pieces, daisies
+   --------------------------------------------------------------------- */
+.meadow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--meadow-h);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.meadow__hills {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hill--far  { fill: var(--color-hill-far); }
+.hill--mid  { fill: var(--color-hill-mid); }
+.hill--near { fill: var(--color-hill-near); }
+.hill-rim {
+  fill: none;
+  stroke: var(--color-hill-rim);
+  stroke-width: 6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.garden,
+.daisy {
+  position: absolute;
+  left: var(--x);
+  bottom: var(--b);
+  width: var(--w);
+  height: auto;
+  translate: -50% 0;
+}
+
+.garden--back { opacity: .95; }
+
+.garden--sway {
+  transform-origin: 50% 100%;
+  animation: sway 4.8s var(--ease-soft) var(--sway-delay, 0s) infinite alternate;
+}
+
+.daisy { aspect-ratio: 1; }
+.daisy-defs { position: absolute; }
+.daisy__petals { fill: var(--color-white); }
+.daisy__center { fill: var(--color-butter); }
+
+
+/* ---------------------------------------------------------------------
+   9. HERO: wordmark, tagline, mascot
+   --------------------------------------------------------------------- */
+.hero {
+  position: relative;
+  z-index: 3;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.6vh, 22px);
+  padding: var(--stage-pad) 16px calc(var(--stage-pad) * 1.4);
+  text-align: center;
+}
+
+/* Wordmark + tagline (your original artwork, scaled uniformly) */
+.hero__logo {
+  width: var(--logo-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1vh, 12px);
+}
+
+.hero__wordmark,
+.hero__wordmark img { width: 100%; height: auto; }
+
+.hero__wordmark img {
+  animation: drop-in .9s var(--ease-pop) .1s both;
+}
+
+.hero__tagline { width: 87%; }       /* keeps the original wordmark:tagline ratio */
+.hero__tagline img {
+  width: 100%;
+  height: auto;
+  animation: rise-in .8s var(--ease-out) .45s both;
+}
+
+/* Mascot */
+.hero__mascot {
+  position: relative;
+  height: var(--mascot-h);
+  aspect-ratio: 880 / 774;
+  animation: pop-in .9s var(--ease-pop) .55s both;
+}
+
+.hero__mascot-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 88%;
+  animation: mascot-float 4.2s var(--ease-soft) 1.5s infinite;
+}
+
+/* Soft shadow on the grass that breathes with the float */
+.hero__mascot-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: 62%;
+  height: 9%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(86, 133, 55, .28), rgba(86, 133, 55, 0));
+  animation: shadow-breathe 4.2s var(--ease-soft) 1.5s infinite;
+}
+
+/* Little happy hop when START is pressed */
+.is-leaving .hero__mascot-img {
+  animation: mascot-hop .55s var(--ease-pop) both;
+}
+
+
+/* ---------------------------------------------------------------------
+   10. START BUTTON
+   A speech-bubble pill: cream inside, cocoa outline, pink offset
+   shadow, a little tail pointing up at the peach.
+   --------------------------------------------------------------------- */
+.hero__cta {
+  animation: pop-in .7s var(--ease-pop) .9s both;
+}
+
+.start-btn {
+  --btn-h: clamp(58px, 8.4vh, 92px);
+  --btn-shadow: 7px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-h);
+  min-width: calc(var(--btn-h) * 3.1);
+  padding: 0 calc(var(--btn-h) * .62);
+  border: var(--outline-w) solid var(--color-cocoa);
+  border-radius: var(--radius-pill);
+  background: var(--color-cream);
+  box-shadow:
+    inset 0 calc(var(--btn-h) * -.12) 0 rgba(248, 180, 184, .45),  /* soft inner shade */
+    0 var(--btn-shadow) 0 var(--color-peach-shadow);              /* toy offset shadow */
+  color: var(--color-cocoa);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: btn-bounce 3.6s var(--ease-soft) 2.2s infinite;
+  transition:
+    transform .18s var(--ease-pop),
+    box-shadow .18s var(--ease-out),
+    background-color .2s ease;
+}
+
+/* Speech-bubble tail, pointing up toward the mascot */
+.start-btn::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--outline-w) * -1);
+  left: 34%;
+  width: calc(var(--btn-h) * .3);
+  height: calc(var(--btn-h) * .3);
+  background: var(--color-cream);
+  border-top: var(--outline-w) solid var(--color-cocoa);
+  border-left: var(--outline-w) solid var(--color-cocoa);
+  border-radius: 4px 0 0 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: background-color .2s ease;
+}
+
+.start-btn__label {
+  position: relative;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: calc(var(--btn-h) * .46);
+  line-height: 1;
+  letter-spacing: .08em;
+  padding-top: .12em; /* optical centering for Baloo 2 */
+}
+
+/* Little shine in the corner (a nod to the START reference image) */
+.start-btn__glint {
+  position: absolute;
+  right: calc(var(--btn-h) * .34);
+  bottom: calc(var(--btn-h) * .2);
+  width: calc(var(--btn-h) * .1);
+  height: calc(var(--btn-h) * .26);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  rotate: 38deg;
+  box-shadow: calc(var(--btn-h) * -.12) calc(var(--btn-h) * .06) 0 -1px var(--color-white);
+  opacity: .9;
+}
+
+/* Yellow "pop" rays on each side */
+.start-btn__rays {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--btn-h) * .62);
+  aspect-ratio: 76 / 43;
+  background: url("../assets/images/garden/sparkle-rays-yellow.png") center / contain no-repeat;
+  opacity: .85;
+  transition: transform .25s var(--ease-pop), opacity .2s ease;
+}
+.start-btn__rays--left  { right: 100%; transform: translate(-6%, -95%) scaleX(-1); }   /* mirrored decoration */
+.start-btn__rays--right { left: 100%;  transform: translate(6%, -95%); }
+
+/* Hover / focus / press */
+.start-btn:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 calc(var(--btn-h) * -.12) 0 rgba(248, 180, 184, .45),
+    0 calc(var(--btn-shadow) + 3px) 0 var(--color-peach-shadow);
+}
+.start-btn:hover .start-btn__rays--left  { transform: translate(-20%, -110%) scaleX(-1) scale(1.15); opacity: 1; }
+.start-btn:hover .start-btn__rays--right { transform: translate(20%, -110%) scale(1.15); opacity: 1; }
+
+.start-btn:focus-visible {
+  outline: 4px solid var(--color-strawberry);
+  outline-offset: 7px;
+}
+
+.start-btn:active,
+.start-btn.is-pressed {
+  animation: none;
+  transform: translateY(var(--btn-shadow));
+  background: #FFF3EE;
+  box-shadow:
+    inset 0 calc(var(--btn-h) * -.06) 0 rgba(248, 180, 184, .45),
+    0 0 0 var(--color-peach-shadow);
+}
+.start-btn:active::before,
+.start-btn.is-pressed::before { background: #FFF3EE; }
+
+/* Optional pixel-art version using your uploaded START image.
+   Add class="start-btn start-btn--pixel" in index.html to switch. */
+.start-btn--pixel {
+  --btn-h: clamp(70px, 10vh, 110px);
+  aspect-ratio: 952 / 349;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: url("../assets/images/ui/start-button-pixel.png") center / contain no-repeat;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+.start-btn--pixel::before,
+.start-btn--pixel .start-btn__glint { display: none; }
+.start-btn--pixel .start-btn__label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+}
+.start-btn--pixel:hover,
+.start-btn--pixel:active,
+.start-btn--pixel.is-pressed { box-shadow: none; background: url("../assets/images/ui/start-button-pixel.png") center / contain no-repeat; }
+
+
+/* ---------------------------------------------------------------------
+   12. KEYFRAMES
+   Brand images only ever move or scale uniformly, never stretch.
+   --------------------------------------------------------------------- */
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-36px) scale(.92); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(.7) translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes sticker-in {
+  from { opacity: 0; scale: .4; }
+  to   { opacity: 1; scale: 1; }
+}
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -10px; }
+}
+@keyframes mascot-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-2.2%) scale(1.015); }
+}
+@keyframes shadow-breathe {
+  0%, 100% { scale: 1;   opacity: 1; }
+  50%      { scale: .88; opacity: .75; }
+}
+@keyframes mascot-hop {
+  0%   { transform: translateY(0); }
+  45%  { transform: translateY(-9%); }
+  100% { transform: translateY(0); }
+}
+@keyframes btn-bounce {
+  0%, 78%, 100% { translate: 0 0; }
+  84%           { translate: 0 -7px; }
+  90%           { translate: 0 0; }
+  95%           { translate: 0 -3px; }
+}
+@keyframes cloud-drift {
+  from { translate: -50% -50%; }
+  to   { translate: calc(-50% + 6vw) -50%; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: .35; scale: .75; }
+  50%      { opacity: 1;   scale: 1.1; }
+}
+@keyframes sway {
+  from { rotate: -3deg; }
+  to   { rotate: 3deg; }
+}
+
+
+/* ---------------------------------------------------------------------
+   13. RESPONSIVE
+   Desktop (1200px+): all 8 hands.
+   Tablet (641–1199px): 4 hands ("asl-hand--md"), fewer garden pieces.
+   Phone (≤640px): 2 small hands down on the grass ("asl-hand--sm").
+   --------------------------------------------------------------------- */
+@media (max-width: 1199px) {
+  .asl-hand:not(.asl-hand--md) { display: none; }
+  .sparkle--md-hide,
+  .garden--md-hide { display: none; }
+  .asl-hand--md { --w: clamp(60px, 9vw, 110px) !important; }
+}
+
+/* Tablet portrait: tall and narrow, so push hands to the outer edges */
+@media (max-width: 1199px) and (orientation: portrait) {
+  :root { --logo-w: min(84vw, 56vh, 640px); --mascot-h: min(40vh, 70vw, 520px); }
+  .asl-hand--md:nth-child(1) { --x: 9% !important;  --y: 40% !important; }
+  .asl-hand--md:nth-child(3) { --x: 10% !important; --y: 60% !important; }
+  .asl-hand--md:nth-child(5) { --x: 91% !important; --y: 40% !important; }
+  .asl-hand--md:nth-child(7) { --x: 90% !important; --y: 60% !important; }
+  .cloud--far { display: none; }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --logo-w: min(88vw, 52vh, 420px);
+    --mascot-h: min(40vh, 78vw, 380px);
+    --meadow-h: clamp(120px, 24vh, 220px);
+  }
+  .asl-hand:not(.asl-hand--sm) { display: none; }
+  .asl-hands .asl-hand.asl-hand--sm {   /* extra specificity beats the tablet rule above */
+    --x: var(--sx) !important;
+    --y: var(--sy) !important;
+    --w: clamp(46px, 14vw, 70px) !important;
+  }
+  .cloud--far { display: none; }
+  .start-btn { --btn-h: 58px; }
+}
+
+/* Short landscape screens (phones on their side, small laptops) */
+@media (max-height: 560px) and (orientation: landscape) {
+  :root {
+    --logo-w: min(50vw, 52vh, 420px);
+    --mascot-h: min(44vh, 40vw);
+    --meadow-h: clamp(80px, 24vh, 150px);
+  }
+  .hero { gap: 4px; }
+  .start-btn { --btn-h: 50px; }
+  .sparkle--md-hide, .garden--md-hide { display: none; }
+}
+
+
+/* ---------------------------------------------------------------------
+   14. REDUCED MOTION
+   Keep everything visible, drop the movement.
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+  }
+  .asl-hand { transform: none; }
+  .page-transition { transition: opacity .2s linear !important; clip-path: none; opacity: 0; }
+  .is-leaving .page-transition,
+  .is-entering .page-transition { opacity: 1; clip-path: none; }
+  .is-entering.is-entered .page-transition { opacity: 0; clip-path: none; }
+}

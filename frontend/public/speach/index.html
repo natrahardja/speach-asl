@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPEACH! · Beyond Words. Within Reach.</title>
+  <meta name="description" content="SPEACH! reads American Sign Language letters A–Z and numbers 0–9 through your webcam and turns them into text.">
+  <meta name="theme-color" content="#FFFBF0">
+  <link rel="icon" type="image/png" href="assets/images/brand/peach-mascot.png">
+
+  <!-- Fonts are self-hosted in assets/fonts and declared in css/style.css -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Loaded in <head> on purpose (see the note at the top of js/main.js) -->
+  <script src="js/main.js"></script>
+</head>
+
+<body class="page page--welcome">
+
+  <!-- Peach-colored wipe used for the page transition (driven by js/main.js) -->
+  <div class="page-transition" aria-hidden="true"></div>
+
+  <main class="welcome">
+
+    <!-- =========================================================
+         SKY LAYER: clouds and sparkles (decorative)
+         Positions are set with --x / --y / --w on each element.
+         ========================================================= -->
+    <div class="sky" aria-hidden="true">
+      <div class="sky__glow"></div>
+
+      <img class="cloud" src="assets/images/garden/cloud.png" alt=""
+           style="--x: 14%; --y: 8%;  --w: clamp(90px, 9vw, 190px); --drift: 46s;">
+      <img class="cloud cloud--flip" src="assets/images/garden/cloud.png" alt=""
+           style="--x: 83%; --y: 7%;  --w: clamp(80px, 8vw, 170px); --drift: 58s;">
+      <img class="cloud cloud--far" src="assets/images/garden/cloud.png" alt=""
+           style="--x: 72%; --y: 31%; --w: clamp(60px, 5vw, 110px); --drift: 52s;">
+      <img class="cloud cloud--far cloud--flip" src="assets/images/garden/cloud.png" alt=""
+           style="--x: 23%; --y: 35%; --w: clamp(56px, 4.5vw, 100px); --drift: 64s;">
+
+      <img class="sparkle" src="assets/images/garden/twinkle.png" alt=""
+           style="--x: 30%; --y: 9%;  --w: clamp(16px, 1.6vw, 32px); --delay: 0s;">
+      <img class="sparkle" src="assets/images/garden/twinkle-small.png" alt=""
+           style="--x: 68%; --y: 22%; --w: clamp(12px, 1.1vw, 24px); --delay: 1.2s;">
+      <img class="sparkle" src="assets/images/garden/star.png" alt=""
+           style="--x: 92%; --y: 33%; --w: clamp(18px, 1.8vw, 36px); --delay: .6s;">
+      <img class="sparkle sparkle--md-hide" src="assets/images/garden/twinkle.png" alt=""
+           style="--x: 4%;  --y: 46%; --w: clamp(14px, 1.3vw, 26px); --delay: 2s;">
+      <img class="sparkle sparkle--md-hide" src="assets/images/garden/hearts.png" alt=""
+           style="--x: 70%; --y: 63%; --w: clamp(20px, 1.9vw, 38px); --delay: 1.6s;">
+      <img class="sparkle sparkle--md-hide" src="assets/images/garden/sparkle-rays-pink.png" alt=""
+           style="--x: 30%; --y: 67%; --w: clamp(22px, 2.2vw, 44px); --delay: .9s;">
+    </div>
+
+    <!-- =========================================================
+         ASL HAND STICKERS (decorative)
+         Your original hand illustrations, never mirrored or stretched.
+         --x / --y   center of the sticker (percent of the screen)
+         --w         sticker width
+         --rot       small tilt
+         --depth     0 = far, 1 = near (controls fade + parallax)
+         --delay     entrance and float offset
+         Size classes: hands marked "asl-hand--md" stay on tablets,
+         "asl-hand--sm" stay on phones (with --sx / --sy positions).
+         ========================================================= -->
+    <div class="asl-hands" aria-hidden="true">
+      <!-- Left side -->
+      <span class="asl-hand asl-hand--md asl-hand--sm"
+            style="--x: 9%;  --y: 31%; --w: clamp(70px, 7.6vw, 150px); --rot: -9deg; --depth: 1; --delay: .9s;  --sx: 9%;  --sy: 87%;">
+        <img src="assets/images/asl/asl-b.png" alt="">
+      </span>
+      <span class="asl-hand"
+            style="--x: 22%; --y: 16%; --w: clamp(50px, 4.6vw, 92px); --rot: 7deg; --depth: .35; --delay: 1.25s;">
+        <img src="assets/images/asl/asl-d.png" alt="">
+      </span>
+      <span class="asl-hand asl-hand--md"
+            style="--x: 21%; --y: 46%; --w: clamp(64px, 6.6vw, 130px); --rot: 6deg; --depth: .75; --delay: 1.1s;">
+        <img src="assets/images/asl/asl-l.png" alt="">
+      </span>
+      <span class="asl-hand"
+            style="--x: 7%; --y: 58%; --w: clamp(56px, 5.6vw, 110px); --rot: -5deg; --depth: .5; --delay: 1.4s;">
+        <img src="assets/images/asl/asl-c.png" alt="">
+      </span>
+
+      <!-- Right side -->
+      <span class="asl-hand asl-hand--md asl-hand--sm"
+            style="--x: 89%; --y: 24%; --w: clamp(72px, 7.8vw, 154px); --rot: 8deg; --depth: 1; --delay: 1s;  --sx: 91%; --sy: 87%;">
+        <img src="assets/images/asl/asl-y.png" alt="">
+      </span>
+      <span class="asl-hand"
+            style="--x: 77%; --y: 15%; --w: clamp(48px, 4.4vw, 88px); --rot: -6deg; --depth: .35; --delay: 1.3s;">
+        <img src="assets/images/asl/asl-i.png" alt="">
+      </span>
+      <span class="asl-hand asl-hand--md"
+            style="--x: 79%; --y: 47%; --w: clamp(62px, 6.4vw, 126px); --rot: -7deg; --depth: .75; --delay: 1.15s;">
+        <img src="assets/images/asl/asl-v.png" alt="">
+      </span>
+      <span class="asl-hand"
+            style="--x: 93%; --y: 58%; --w: clamp(54px, 5.4vw, 106px); --rot: 5deg; --depth: .5; --delay: 1.45s;">
+        <img src="assets/images/asl/asl-w.png" alt="">
+      </span>
+    </div>
+
+    <!-- =========================================================
+         MEADOW: layered hills + bushes, grass and flowers
+         Hills are inline SVG, so their colors come from CSS variables.
+         Garden pieces use --x (center) / --b (bottom) / --w (width).
+         ========================================================= -->
+    <div class="meadow" aria-hidden="true">
+      <svg class="meadow__hills" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false">
+        <path class="hill hill--far"
+              d="M0 118 C 170 52 360 50 560 112 C 720 160 860 150 1010 96 C 1160 44 1320 58 1440 104 V320 H0 Z"/>
+        <path class="hill hill--mid"
+              d="M0 188 C 210 122 420 138 600 182 C 700 206 760 206 840 186 C 1040 134 1250 128 1440 176 V320 H0 Z"/>
+        <path class="hill hill--near"
+              d="M0 252 C 240 214 470 222 640 244 C 690 250 750 250 800 244 C 980 222 1210 212 1440 248 V320 H0 Z"/>
+        <!-- soft light rim along the top of the near hill -->
+        <path class="hill-rim"
+              d="M0 252 C 240 214 470 222 640 244 C 690 250 750 250 800 244 C 980 222 1210 212 1440 248"/>
+      </svg>
+
+      <!-- Back row: bushes on the far and middle hills -->
+      <img class="garden garden--back" src="assets/images/garden/bush-round.png" alt=""
+           style="--x: 6%;  --b: 58%; --w: clamp(120px, 12vw, 250px);">
+      <img class="garden garden--back garden--md-hide" src="assets/images/garden/bush-wide.png" alt=""
+           style="--x: 27%; --b: 47%; --w: clamp(100px, 9vw, 190px);">
+      <img class="garden garden--back garden--md-hide" src="assets/images/garden/bush-round.png" alt=""
+           style="--x: 73%; --b: 48%; --w: clamp(100px, 9.5vw, 200px);">
+      <img class="garden garden--back" src="assets/images/garden/bush-wide.png" alt=""
+           style="--x: 95%; --b: 55%; --w: clamp(120px, 12vw, 250px);">
+
+      <!-- Front row: grass tufts and flowers on the near hill -->
+      <img class="garden garden--sway" src="assets/images/garden/grass-tuft-3.png" alt=""
+           style="--x: 3%;  --b: 6%;  --w: clamp(60px, 6vw, 120px);">
+      <img class="garden garden--sway" src="assets/images/garden/flower-pink.png" alt=""
+           style="--x: 15%; --b: 9%;  --w: clamp(56px, 5.4vw, 110px); --sway-delay: .8s;">
+      <img class="garden garden--sway garden--md-hide" src="assets/images/garden/grass-tuft-1.png" alt=""
+           style="--x: 32%; --b: 4%;  --w: clamp(44px, 4vw, 82px); --sway-delay: 1.6s;">
+      <img class="garden garden--sway garden--md-hide" src="assets/images/garden/grass-tuft-4.png" alt=""
+           style="--x: 66%; --b: 3%;  --w: clamp(44px, 4vw, 80px); --sway-delay: .4s;">
+      <img class="garden garden--sway" src="assets/images/garden/flower-pink.png" alt=""
+           style="--x: 84%; --b: 8%;  --w: clamp(52px, 5vw, 100px); --sway-delay: 1.2s;">
+      <img class="garden garden--sway" src="assets/images/garden/grass-tuft-2.png" alt=""
+           style="--x: 97%; --b: 5%;  --w: clamp(60px, 6vw, 120px); --sway-delay: 2s;">
+
+      <!-- Little daisies (one SVG symbol, reused) -->
+      <svg class="daisy-defs" width="0" height="0" focusable="false">
+        <symbol id="daisy" viewBox="-20 -20 40 40">
+          <g class="daisy__petals">
+            <ellipse cx="0" cy="-10" rx="5.5" ry="8"/>
+            <ellipse cx="0" cy="-10" rx="5.5" ry="8" transform="rotate(72)"/>
+            <ellipse cx="0" cy="-10" rx="5.5" ry="8" transform="rotate(144)"/>
+            <ellipse cx="0" cy="-10" rx="5.5" ry="8" transform="rotate(216)"/>
+            <ellipse cx="0" cy="-10" rx="5.5" ry="8" transform="rotate(288)"/>
+          </g>
+          <circle class="daisy__center" r="5.5"/>
+        </symbol>
+      </svg>
+      <svg class="daisy" style="--x: 9%;  --b: 22%; --w: 18px;"><use href="#daisy"/></svg>
+      <svg class="daisy" style="--x: 24%; --b: 14%; --w: 14px;"><use href="#daisy"/></svg>
+      <svg class="daisy" style="--x: 40%; --b: 24%; --w: 12px;"><use href="#daisy"/></svg>
+      <svg class="daisy" style="--x: 58%; --b: 20%; --w: 14px;"><use href="#daisy"/></svg>
+      <svg class="daisy" style="--x: 76%; --b: 16%; --w: 18px;"><use href="#daisy"/></svg>
+      <svg class="daisy" style="--x: 90%; --b: 26%; --w: 13px;"><use href="#daisy"/></svg>
+    </div>
+
+    <!-- =========================================================
+         HERO: wordmark, tagline, mascot, START button
+         ========================================================= -->
+    <section class="hero" aria-labelledby="hero-title">
+
+      <header class="hero__logo">
+        <h1 id="hero-title" class="hero__wordmark">
+          <img src="assets/images/brand/speach-wordmark.png" alt="SPEACH!" width="1120" height="277">
+        </h1>
+        <p class="hero__tagline">
+          <img src="assets/images/brand/speach-tagline.png" alt="Beyond Words. Within Reach." width="975" height="85">
+        </p>
+      </header>
+
+      <div class="hero__mascot">
+        <span class="hero__mascot-shadow" aria-hidden="true"></span>
+        <img class="hero__mascot-img" src="assets/images/brand/peach-mascot.png"
+             alt="The SPEACH! peach mascot, a pink peach on two green leaves, waving with a little speech bubble"
+             width="880" height="774">
+      </div>
+
+      <div class="hero__cta">
+        <!-- A real link, so it works with keyboard, screen readers and even without JavaScript.
+             js/main.js adds the press + transition animation before navigating.
+             Pixel-art alternative: add the class "start-btn--pixel" (uses assets/images/ui/start-button-pixel.png). -->
+        <a class="start-btn" href="translator.html" id="start-button" data-transition>
+          <span class="start-btn__rays start-btn__rays--left" aria-hidden="true"></span>
+          <span class="start-btn__label">START</span>
+          <span class="start-btn__glint" aria-hidden="true"></span>
+          <span class="start-btn__rays start-btn__rays--right" aria-hidden="true"></span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>
